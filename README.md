@@ -269,4 +269,5 @@ this linter.
 
 MIT, see [LICENSE](LICENSE). The single-file release bundles
 [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser)
-(MIT); its licence text is appended to the bundle.
+(MIT) and its small runtime dependencies; their licence texts are appended to
+the bundle.
