@@ -1,0 +1,15 @@
+{
+  "Rules": [
+    {
+      "ID": "x",
+      "Status": "Enabled",
+      "Filter": {},
+      "Expiration": {
+        "Date": "2027-01-01T12:00:00Z"
+      },
+      "AbortIncompleteMultipartUpload": {
+        "DaysAfterInitiation": 7
+      }
+    }
+  ]
+}

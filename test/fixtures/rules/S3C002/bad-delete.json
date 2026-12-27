@@ -1,0 +1,14 @@
+{
+  "CORSRules": [
+    {
+      "ID": "any",
+      "AllowedOrigins": [
+        "*"
+      ],
+      "AllowedMethods": [
+        "GET",
+        "DELETE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "Rules": [
+    {
+      "ID": "x",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "tmp/",
+        "Tag": {
+          "Key": "a",
+          "Value": "b"
+        }
+      },
+      "Expiration": {
+        "Days": 3
+      }
+    },
+    {
+      "ID": "abort",
+      "Status": "Enabled",
+      "Filter": {},
+      "AbortIncompleteMultipartUpload": {
+        "DaysAfterInitiation": 7
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "Rules": [
+    {
+      "ID": "legacy",
+      "Prefix": "",
+      "Status": "Enabled",
+      "AbortIncompleteMultipartUpload": {
+        "DaysAfterInitiation": 7
+      }
+    }
+  ]
+}

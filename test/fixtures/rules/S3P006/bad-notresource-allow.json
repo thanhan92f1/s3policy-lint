@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllButSecret",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "NotResource": "arn:aws:s3:::example-bucket/secret/*"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "CORSRules": [
+    {
+      "ID": "any",
+      "AllowedOrigins": [
+        "*"
+      ],
+      "AllowedMethods": [
+        "PUT"
+      ]
+    }
+  ]
+}

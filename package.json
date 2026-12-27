@@ -1,0 +1,70 @@
+{
+  "name": "s3policy-lint",
+  "version": "0.1.0",
+  "description": "Offline linter for S3 / S3-compatible bucket policies, IAM policies, lifecycle and CORS configurations (AWS S3, MinIO, Ceph RGW, Cloudflare R2, Wasabi).",
+  "keywords": [
+    "s3",
+    "bucket-policy",
+    "iam",
+    "lint",
+    "minio",
+    "ceph",
+    "cloudflare-r2",
+    "lifecycle",
+    "cors",
+    "sarif"
+  ],
+  "license": "MIT",
+  "author": "Nguyen Thanh An",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thanhan92f1/s3policy-lint.git"
+  },
+  "bugs": "https://github.com/thanhan92f1/s3policy-lint/issues",
+  "homepage": "https://github.com/thanhan92f1/s3policy-lint#readme",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "s3policy-lint": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "bundle": "node scripts/bundle.mjs",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.2.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.20.0",
+    "@types/node": "^20.17.0",
+    "@vitest/coverage-v8": "3.2.4",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.20.0",
+    "prettier": "^3.4.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.30.0",
+    "vitest": "3.2.4"
+  }
+}

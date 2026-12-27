@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Read",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*",
+      "Condition": {
+        "ForAnyValue:StringLikeIfExists": {
+          "aws:TagKeys": [
+            "project*"
+          ]
+        },
+        "Null": {
+          "aws:TokenIssueTime": "false"
+        }
+      }
+    }
+  ]
+}

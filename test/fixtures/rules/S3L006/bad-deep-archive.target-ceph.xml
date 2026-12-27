@@ -1,0 +1,12 @@
+<LifecycleConfiguration>
+  <Rule>
+    <ID>archive</ID>
+    <Filter><Prefix>archive/</Prefix></Filter>
+    <Status>Enabled</Status>
+    <Transition>
+      <Days>180</Days>
+      <StorageClass>DEEP_ARCHIVE</StorageClass>
+    </Transition>
+    <AbortIncompleteMultipartUpload><DaysAfterInitiation>7</DaysAfterInitiation></AbortIncompleteMultipartUpload>
+  </Rule>
+</LifecycleConfiguration>

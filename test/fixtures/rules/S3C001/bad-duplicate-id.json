@@ -1,0 +1,22 @@
+{
+  "CORSRules": [
+    {
+      "ID": "a",
+      "AllowedOrigins": [
+        "https://app.example.com"
+      ],
+      "AllowedMethods": [
+        "GET"
+      ]
+    },
+    {
+      "ID": "a",
+      "AllowedOrigins": [
+        "https://www.example.com"
+      ],
+      "AllowedMethods": [
+        "GET"
+      ]
+    }
+  ]
+}

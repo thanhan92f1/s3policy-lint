@@ -1,0 +1,7 @@
+<LifecycleConfiguration>
+  <Rule>
+    <ID>no-status</ID>
+    <Filter><Prefix>tmp/</Prefix></Filter>
+    <AbortIncompleteMultipartUpload><DaysAfterInitiation>1</DaysAfterInitiation></AbortIncompleteMultipartUpload>
+  </Rule>
+</LifecycleConfiguration>
