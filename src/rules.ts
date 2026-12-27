@@ -69,7 +69,8 @@ export const RULES: readonly RuleMeta[] = [
     name: 'allow-not-principal',
     kind: 'policy',
     severity: 'error',
-    description: 'Allow combined with NotPrincipal grants access to everyone except the listed principals.',
+    description:
+      'Allow combined with NotPrincipal grants access to everyone except the listed principals.',
   },
   {
     id: 'S3P006',
@@ -210,8 +211,7 @@ export const RULES: readonly RuleMeta[] = [
     name: 'wildcard-headers-many-methods',
     kind: 'cors',
     severity: 'warning',
-    description:
-      'AllowedHeader "*" combined with three or more methods including a write method.',
+    description: 'AllowedHeader "*" combined with three or more methods including a write method.',
   },
   {
     id: 'S3C004',

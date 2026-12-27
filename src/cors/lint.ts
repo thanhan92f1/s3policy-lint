@@ -24,7 +24,11 @@ export function lintCors(ctx: RuleContext): void {
   } else if (isObject(doc)) {
     for (const k of Object.keys(doc)) {
       if (k !== 'CORSRules') {
-        ctx.report('S3C001', childPointer('', k), `Unknown element "${k}"${didYouMean(k, ['CORSRules'])}`);
+        ctx.report(
+          'S3C001',
+          childPointer('', k),
+          `Unknown element "${k}"${didYouMean(k, ['CORSRules'])}`,
+        );
       }
     }
     rules = doc.CORSRules ?? null;
@@ -82,7 +86,12 @@ function isWildcardOrigin(o: string): boolean {
   return o === '*' || /^https?:\/\/\*$/i.test(o);
 }
 
-function lintRule(ctx: RuleContext, r: JsonObject, pointer: string, ids: Map<string, string>): void {
+function lintRule(
+  ctx: RuleContext,
+  r: JsonObject,
+  pointer: string,
+  ids: Map<string, string>,
+): void {
   let sid: string | undefined;
   if (r.ID !== undefined) {
     if (typeof r.ID !== 'string') {
@@ -107,9 +116,14 @@ function lintRule(ctx: RuleContext, r: JsonObject, pointer: string, ids: Map<str
   const label = sid !== undefined ? `CORS rule "${sid}"` : `CORS rule ${pointer}`;
   for (const k of Object.keys(r)) {
     if (!RULE_KEYS.includes(k)) {
-      ctx.report('S3C001', childPointer(pointer, k), `Unknown element "${k}"${didYouMean(k, RULE_KEYS)}`, {
-        sid,
-      });
+      ctx.report(
+        'S3C001',
+        childPointer(pointer, k),
+        `Unknown element "${k}"${didYouMean(k, RULE_KEYS)}`,
+        {
+          sid,
+        },
+      );
     }
   }
 

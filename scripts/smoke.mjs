@@ -23,15 +23,22 @@ function check(entry, args, expectCode, test, input) {
 
 for (const entry of entries) {
   check(entry, ['--version'], 0, (out) => out.trim() === pkg.version);
-  const clean = ['bucket-policy.json', 'lifecycle.json', 'cors.json'].map((f) => `test/fixtures/clean/${f}`);
+  const clean = ['bucket-policy.json', 'lifecycle.json', 'cors.json'].map(
+    (f) => `test/fixtures/clean/${f}`,
+  );
   check(entry, clean, 0, (out) => out.includes('No problems found in 3 files'));
   check(entry, ['test/fixtures/rules/S3P003/bad-public-write.json'], 3);
   check(entry, ['test/fixtures/rules/S3L005/bad-zero.xml', '--format', 'json'], 3, (out) => {
     const report = JSON.parse(out);
     return report.summary.error === 1;
   });
-  check(entry, ['-', '--format', 'sarif'], 2, (out) => JSON.parse(out).version === '2.1.0',
-    readFileSync('test/fixtures/rules/S3C002/bad-put.json', 'utf8'));
+  check(
+    entry,
+    ['-', '--format', 'sarif'],
+    2,
+    (out) => JSON.parse(out).version === '2.1.0',
+    readFileSync('test/fixtures/rules/S3C002/bad-put.json', 'utf8'),
+  );
   check(entry, ['--target', 'r2', 'test/fixtures/rules/S3L006/bad-glacier.target-r2.json'], 3);
   check(entry, ['--no-such-flag'], 64);
 }

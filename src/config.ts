@@ -203,7 +203,11 @@ export function globToRegExp(glob: string): RegExp {
  * Marks findings matched by an ignore entry as suppressed. `relPath` is the
  * linted file's path relative to the config file, with forward slashes.
  */
-export function applyIgnores(result: FileResult, ignores: readonly IgnoreEntry[], relPath: string): void {
+export function applyIgnores(
+  result: FileResult,
+  ignores: readonly IgnoreEntry[],
+  relPath: string,
+): void {
   if (ignores.length === 0) return;
   const compiled = ignores.map((e) => ({
     entry: e,

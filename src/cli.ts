@@ -61,7 +61,11 @@ file missing or unreadable.
 
 class UsageError extends Error {}
 
-function pick<T extends string>(v: string | undefined, allowed: readonly T[], flag: string): T | undefined {
+function pick<T extends string>(
+  v: string | undefined,
+  allowed: readonly T[],
+  flag: string,
+): T | undefined {
   if (v === undefined) return undefined;
   if (!(allowed as readonly string[]).includes(v)) {
     throw new UsageError(`${flag} must be one of ${allowed.join(', ')}`);
@@ -87,7 +91,8 @@ function walk(dir: string, out: string[]): void {
 
 function listRules(): string {
   const rows = RULES.map(
-    (r) => `${r.id.padEnd(8)}${r.name.padEnd(32)}${r.kind.padEnd(11)}${r.severity.padEnd(9)}${r.description}`,
+    (r) =>
+      `${r.id.padEnd(8)}${r.name.padEnd(32)}${r.kind.padEnd(11)}${r.severity.padEnd(9)}${r.description}`,
   );
   return `${'ID'.padEnd(8)}${'NAME'.padEnd(32)}${'KIND'.padEnd(11)}${'LEVEL'.padEnd(9)}DESCRIPTION\n${rows.join('\n')}\n`;
 }
@@ -101,7 +106,11 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
       io.stderr(`s3policy-lint: ${err.message}\n`);
       return EXIT_USAGE;
     }
-    if (err instanceof TypeError && 'code' in err && String(err.code).startsWith('ERR_PARSE_ARGS')) {
+    if (
+      err instanceof TypeError &&
+      'code' in err &&
+      String(err.code).startsWith('ERR_PARSE_ARGS')
+    ) {
       io.stderr(`s3policy-lint: ${err.message}\nTry --help.\n`);
       return EXIT_USAGE;
     }
@@ -144,7 +153,8 @@ async function main(argv: string[], io: CliIo): Promise<number> {
     io.stdout(listRules());
     return EXIT_OK;
   }
-  if (positionals.length === 0) throw new UsageError('no input files (use - for stdin); see --help');
+  if (positionals.length === 0)
+    throw new UsageError('no input files (use - for stdin); see --help');
 
   const format = pick(values.format, ['text', 'json', 'sarif'] as const, '--format') ?? 'text';
   if (values.versioned && values.unversioned) {
@@ -230,7 +240,11 @@ async function main(argv: string[], io: CliIo): Promise<number> {
       display = toPosix(relative(io.cwd, input.path)) || input.path;
     }
     const result = lintText(text, options, display);
-    if (input.fromDir && result.kind === 'unknown' && result.findings.every((f) => f.ruleId === 'S3X002')) {
+    if (
+      input.fromDir &&
+      result.kind === 'unknown' &&
+      result.findings.every((f) => f.ruleId === 'S3X002')
+    ) {
       continue;
     }
     const rel = input.path === '-' ? display : toPosix(relative(configDir, input.path));
@@ -239,7 +253,11 @@ async function main(argv: string[], io: CliIo): Promise<number> {
   }
 
   const report =
-    format === 'json' ? formatJson(results) : format === 'sarif' ? formatSarif(results) : formatText(results);
+    format === 'json'
+      ? formatJson(results)
+      : format === 'sarif'
+        ? formatSarif(results)
+        : formatText(results);
   if (values.output) writeFileSync(resolve(io.cwd, values.output), report);
   else io.stdout(report);
 

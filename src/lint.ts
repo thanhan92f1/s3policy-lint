@@ -43,7 +43,7 @@ export function detectKind(value: JsonValue): DocumentKind | undefined {
       : undefined;
   }
   if (!isObject(value)) return undefined;
-  if ('Statement' in value) return 'policy';
+  if ('Statement' in value || 'Version' in value) return 'policy';
   if ('CORSRules' in value) return 'cors';
   if ('Rules' in value) return 'lifecycle';
   return undefined;
@@ -167,7 +167,13 @@ export function lintText(text: string, options: LintOptions = {}, file = '<input
       doc = j.doc;
       for (const d of j.duplicates) {
         const last = splitPointer(d).pop() ?? '';
-        push('S3X003', doc.locate(d), d, doc.display(d), `Duplicate key "${last}"; only the last value is used`);
+        push(
+          'S3X003',
+          doc.locate(d),
+          d,
+          doc.display(d),
+          `Duplicate key "${last}"; only the last value is used`,
+        );
       }
     }
   } catch (err) {
@@ -177,7 +183,13 @@ export function lintText(text: string, options: LintOptions = {}, file = '<input
       return { file, kind: 'unknown', findings };
     }
     if (err instanceof XmlSyntaxError) {
-      push('S3X001', { line: err.line, column: err.column }, '', '/', `Invalid XML: ${err.message}`);
+      push(
+        'S3X001',
+        { line: err.line, column: err.column },
+        '',
+        '/',
+        `Invalid XML: ${err.message}`,
+      );
       return { file, kind: 'unknown', findings };
     }
     throw err;

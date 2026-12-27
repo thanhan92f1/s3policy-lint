@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { applyIgnores, ConfigError, globToRegExp, optionsFromConfig, parseConfig } from '../src/config.js';
+import {
+  applyIgnores,
+  ConfigError,
+  globToRegExp,
+  optionsFromConfig,
+  parseConfig,
+} from '../src/config.js';
 import type { FileResult } from '../src/types.js';
 import { lintFixture } from './helpers.js';
 
@@ -17,7 +23,9 @@ describe('parseConfig', () => {
         extraActions: 's3:NewAction',
         extraConditionKeys: ['aws:NewKey'],
         broadCidr: { ipv4: 16, ipv6: 48 },
-        ignore: [{ rule: '*', files: 'legacy/**', sid: 'Old', pointer: '/Statement/0', reason: 'legacy' }],
+        ignore: [
+          { rule: '*', files: 'legacy/**', sid: 'Old', pointer: '/Statement/0', reason: 'legacy' },
+        ],
       }),
     );
     expect(cfg).toEqual({
@@ -30,7 +38,9 @@ describe('parseConfig', () => {
       extraActions: ['s3:NewAction'],
       extraConditionKeys: ['aws:NewKey'],
       broadCidr: { ipv4: 16, ipv6: 48 },
-      ignore: [{ rule: '*', files: ['legacy/**'], sid: 'Old', pointer: '/Statement/0', reason: 'legacy' }],
+      ignore: [
+        { rule: '*', files: ['legacy/**'], sid: 'Old', pointer: '/Statement/0', reason: 'legacy' },
+      ],
     });
   });
 
@@ -60,15 +70,15 @@ describe('parseConfig', () => {
 });
 
 const globCases: [string, string, boolean][] = [
-    ['*.json', 'a.json', true],
-    ['*.json', 'dir/a.json', false],
-    ['**/*.json', 'a.json', true],
-    ['**/*.json', 'x/y/a.json', true],
-    ['policies/**', 'policies/a/b.json', true],
-    ['./policies/?.json', 'policies/a.json', true],
-    ['policies/?.json', 'policies/ab.json', false],
-    ['a+b.json', 'a+b.json', true],
-    ['a+b.json', 'aab.json', false],
+  ['*.json', 'a.json', true],
+  ['*.json', 'dir/a.json', false],
+  ['**/*.json', 'a.json', true],
+  ['**/*.json', 'x/y/a.json', true],
+  ['policies/**', 'policies/a/b.json', true],
+  ['./policies/?.json', 'policies/a.json', true],
+  ['policies/?.json', 'policies/ab.json', false],
+  ['a+b.json', 'a+b.json', true],
+  ['a+b.json', 'aab.json', false],
 ];
 
 describe('globToRegExp', () => {
@@ -84,7 +94,11 @@ describe('applyIgnores', () => {
 
   it('matches by rule, file, sid and pointer', () => {
     const r = fresh();
-    applyIgnores(r, [{ rule: 'S3P014', files: ['policies/*.json'], sid: 'Read', pointer: '/Statement/1' }], 'policies/x.json');
+    applyIgnores(
+      r,
+      [{ rule: 'S3P014', files: ['policies/*.json'], sid: 'Read', pointer: '/Statement/1' }],
+      'policies/x.json',
+    );
     const f = r.findings.find((x) => x.ruleId === 'S3P014');
     expect(f?.suppressed).toEqual({ reason: '' });
   });
@@ -98,7 +112,10 @@ describe('applyIgnores', () => {
     ]) {
       const r = fresh();
       applyIgnores(r, [entry], 'policies/x.json');
-      expect(r.findings.some((x) => x.suppressed), JSON.stringify(entry)).toBe(false);
+      expect(
+        r.findings.some((x) => x.suppressed),
+        JSON.stringify(entry),
+      ).toBe(false);
     }
   });
 

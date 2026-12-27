@@ -328,9 +328,14 @@ function onlyKeys(
 ): void {
   for (const k of Object.keys(obj)) {
     if (!allowed.includes(k)) {
-      ctx.report('S3L001', childPointer(pointer, k), `Unknown element "${k}"${didYouMean(k, allowed)}`, {
-        sid,
-      });
+      ctx.report(
+        'S3L001',
+        childPointer(pointer, k),
+        `Unknown element "${k}"${didYouMean(k, allowed)}`,
+        {
+          sid,
+        },
+      );
     }
   }
 }
@@ -491,7 +496,12 @@ function parseFilter(
       childPointer(base, 'ObjectSizeGreaterThan'),
       sid,
     );
-    const lt = sizeValue(ctx, obj.ObjectSizeLessThan, childPointer(base, 'ObjectSizeLessThan'), sid);
+    const lt = sizeValue(
+      ctx,
+      obj.ObjectSizeLessThan,
+      childPointer(base, 'ObjectSizeLessThan'),
+      sid,
+    );
     if (gt !== undefined) f.gt = gt;
     if (lt !== undefined) f.lt = lt;
     if (gt !== undefined && lt !== undefined && gt >= lt) {

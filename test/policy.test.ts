@@ -29,9 +29,9 @@ describe('public access severity', () => {
   });
 
   it('is a warning for anonymous reads and lists', () => {
-    expect(find(lintFixture('rules/S3P003/bad-public-read-aws-star.json'), 'S3P003')[0]?.severity).toBe(
-      'warning',
-    );
+    expect(
+      find(lintFixture('rules/S3P003/bad-public-read-aws-star.json'), 'S3P003')[0]?.severity,
+    ).toBe('warning');
     const [list] = find(lintFixture('rules/S3P003/bad-public-list.json'), 'S3P003');
     expect(list?.severity).toBe('warning');
     expect(list?.message).toContain('list access');
@@ -60,7 +60,13 @@ describe('public access severity', () => {
       { IpAddress: { 'aws:SourceIp': ['192.0.2.0/24', '::/0'] } },
     ]) {
       const r = lintObject(
-        bucketPolicy({ Effect: 'Allow', Principal: '*', Action: 's3:GetObject', Resource: `${B}/*`, Condition }),
+        bucketPolicy({
+          Effect: 'Allow',
+          Principal: '*',
+          Action: 's3:GetObject',
+          Resource: `${B}/*`,
+          Condition,
+        }),
       );
       expect(ids(r), JSON.stringify(Condition)).toContain('S3P003');
     }
@@ -82,18 +88,29 @@ describe('public access severity', () => {
 describe('locations', () => {
   it('points at the offending element', () => {
     const text = JSON.stringify(
-      { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: 's3:GetObjects', Resource: `${B}/*` }] },
+      {
+        Version: '2012-10-17',
+        Statement: [{ Effect: 'Allow', Action: 's3:GetObjects', Resource: `${B}/*` }],
+      },
       null,
       2,
     );
     const r = lintText(text, {}, 'p.json');
     const [f] = find(r, 'S3P010');
-    expect(f).toMatchObject({ line: 6, column: 7, pointer: '/Statement/0/Action', path: '/Statement/0/Action' });
+    expect(f).toMatchObject({
+      line: 6,
+      column: 7,
+      pointer: '/Statement/0/Action',
+      path: '/Statement/0/Action',
+    });
     expect(f?.message).toBe('Unknown S3 action "s3:GetObjects" (did you mean "s3:GetObject"?)');
   });
 
   it('maps findings inside a get-bucket-policy wrapper to the Policy string', () => {
-    const inner = JSON.stringify({ Version: '2012-10-17', Statement: [{ Effect: 'allow', Principal: '*' }] });
+    const inner = JSON.stringify({
+      Version: '2012-10-17',
+      Statement: [{ Effect: 'allow', Principal: '*' }],
+    });
     const text = `{\n  "Policy": ${JSON.stringify(inner)}\n}\n`;
     const r = lintText(text);
     expect(r.kind).toBe('policy');
@@ -127,8 +144,17 @@ describe('policy grammar details', () => {
   });
 
   it('rejects invalid principal types', () => {
-    const r = lintObject(bucketPolicy({ Effect: 'Allow', Principal: { Aws: '111122223333' }, Action: 's3:GetObject', Resource: `${B}/*` }));
-    expect(find(r, 'S3P001')[0]?.message).toContain('Unknown principal type "Aws" (did you mean "AWS"?)');
+    const r = lintObject(
+      bucketPolicy({
+        Effect: 'Allow',
+        Principal: { Aws: '111122223333' },
+        Action: 's3:GetObject',
+        Resource: `${B}/*`,
+      }),
+    );
+    expect(find(r, 'S3P001')[0]?.message).toContain(
+      'Unknown principal type "Aws" (did you mean "AWS"?)',
+    );
   });
 
   it('requires an object policy and statement objects', () => {
@@ -136,12 +162,17 @@ describe('policy grammar details', () => {
     const r = lintObject({ Version: '2012-10-17', Statement: ['x'] });
     expect(find(r, 'S3P001')[0]?.message).toBe('Each statement must be an object');
     const r2 = lintObject({ Version: '2012-10-17', Statement: 'x' });
-    expect(find(r2, 'S3P001')[0]?.message).toBe('Statement must be an object or an array of objects');
+    expect(find(r2, 'S3P001')[0]?.message).toBe(
+      'Statement must be an object or an array of objects',
+    );
   });
 
   it('honours an explicit bucket policy type', () => {
     const r = lintObject(
-      { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: 's3:GetObject', Resource: `${B}/*` }] },
+      {
+        Version: '2012-10-17',
+        Statement: [{ Effect: 'Allow', Action: 's3:GetObject', Resource: `${B}/*` }],
+      },
       { policyType: 'bucket' },
     );
     expect(ids(r)).toEqual(expect.arrayContaining(['S3P001', 'S3P007']));
@@ -152,13 +183,20 @@ describe('actions', () => {
   it('reports MinIO-only S3 actions as notes outside MinIO', () => {
     const [f] = find(lintFixture('rules/S3P010/bad-minio-only.json'), 'S3P010');
     expect(f?.severity).toBe('note');
-    expect(find(lintFixture('rules/S3P010/bad-minio-only.json', { target: 'minio' }), 'S3P010')).toEqual([]);
+    expect(
+      find(lintFixture('rules/S3P010/bad-minio-only.json', { target: 'minio' }), 'S3P010'),
+    ).toEqual([]);
   });
 
   it('accepts extra actions from the config', () => {
-    const policy = { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: 's3:BrandNewAction', Resource: '*' }] };
+    const policy = {
+      Version: '2012-10-17',
+      Statement: [{ Effect: 'Allow', Action: 's3:BrandNewAction', Resource: '*' }],
+    };
     expect(ids(lintObject(policy))).toContain('S3P010');
-    expect(ids(lintObject(policy, { extraActions: ['s3:BrandNewAction'] }))).not.toContain('S3P010');
+    expect(ids(lintObject(policy, { extraActions: ['s3:BrandNewAction'] }))).not.toContain(
+      'S3P010',
+    );
   });
 
   it('notes partial wildcards with the number of matching actions', () => {
@@ -184,7 +222,9 @@ describe('resource level mismatch', () => {
 describe('conditions and CIDRs', () => {
   it('suggests the right condition key', () => {
     const [f] = find(lintFixture('rules/S3P012/bad-key-typo.json'), 'S3P012');
-    expect(f?.message).toBe('Unknown condition key "aws:SecureTransprot" (did you mean "aws:SecureTransport"?)');
+    expect(f?.message).toBe(
+      'Unknown condition key "aws:SecureTransprot" (did you mean "aws:SecureTransport"?)',
+    );
   });
 
   it('suggests a prefix for bare keys', () => {
@@ -195,10 +235,19 @@ describe('conditions and CIDRs', () => {
   it('accepts extra condition keys', () => {
     const policy = {
       Version: '2012-10-17',
-      Statement: [{ Effect: 'Allow', Action: 's3:GetObject', Resource: '*', Condition: { StringEquals: { 'aws:FutureKey': 'x' } } }],
+      Statement: [
+        {
+          Effect: 'Allow',
+          Action: 's3:GetObject',
+          Resource: '*',
+          Condition: { StringEquals: { 'aws:FutureKey': 'x' } },
+        },
+      ],
     };
     expect(ids(lintObject(policy))).toContain('S3P012');
-    expect(ids(lintObject(policy, { extraConditionKeys: ['aws:FutureKey'] }))).not.toContain('S3P012');
+    expect(ids(lintObject(policy, { extraConditionKeys: ['aws:FutureKey'] }))).not.toContain(
+      'S3P012',
+    );
   });
 
   it('reports invalid addresses as errors and broad ones as warnings', () => {
@@ -211,7 +260,14 @@ describe('conditions and CIDRs', () => {
   it('uses configurable prefix thresholds', () => {
     const policy = {
       Version: '2012-10-17',
-      Statement: [{ Effect: 'Allow', Action: 's3:GetObject', Resource: '*', Condition: { IpAddress: { 'aws:SourceIp': '192.0.2.0/24' } } }],
+      Statement: [
+        {
+          Effect: 'Allow',
+          Action: 's3:GetObject',
+          Resource: '*',
+          Condition: { IpAddress: { 'aws:SourceIp': '192.0.2.0/24' } },
+        },
+      ],
     };
     expect(ids(lintObject(policy))).not.toContain('S3P013');
     expect(ids(lintObject(policy, { broadCidr: { ipv4: 28 } }))).toContain('S3P013');
@@ -222,7 +278,9 @@ describe('conflicts', () => {
   it('names the overlapping actions', () => {
     const [f] = find(lintFixture('rules/S3P014/bad-allow-deny.json'), 'S3P014');
     expect(f?.severity).toBe('warning');
-    expect(f?.message).toContain('Statement "Read" allows s3:PutObject, but Statement "NoWrite" denies');
+    expect(f?.message).toContain(
+      'Statement "Read" allows s3:PutObject, but Statement "NoWrite" denies',
+    );
   });
 
   it('reports exact duplicates as notes', () => {
@@ -235,8 +293,12 @@ describe('severity overrides', () => {
   it('can turn rules off or change their level by id or name', () => {
     const base = lintFixture('rules/S3P007/bad-no-tls.json');
     expect(find(base, 'S3P007')[0]?.severity).toBe('warning');
-    expect(find(lintFixture('rules/S3P007/bad-no-tls.json', { rules: { S3P007: 'off' } }), 'S3P007')).toEqual([]);
-    const err = lintFixture('rules/S3P007/bad-no-tls.json', { rules: { 'missing-tls-deny': 'error' } });
+    expect(
+      find(lintFixture('rules/S3P007/bad-no-tls.json', { rules: { S3P007: 'off' } }), 'S3P007'),
+    ).toEqual([]);
+    const err = lintFixture('rules/S3P007/bad-no-tls.json', {
+      rules: { 'missing-tls-deny': 'error' },
+    });
     expect(find(err, 'S3P007')[0]?.severity).toBe('error');
   });
 

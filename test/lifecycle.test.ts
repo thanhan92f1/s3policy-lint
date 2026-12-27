@@ -18,13 +18,20 @@ describe('lifecycle rules', () => {
   });
 
   it('only infers versioning when the config mentions noncurrent versions', () => {
-    const doc = { Rules: [{ ID: 'e', Status: 'Enabled', Filter: {}, Expiration: { Days: 30 }, ...ABORT }] };
+    const doc = {
+      Rules: [{ ID: 'e', Status: 'Enabled', Filter: {}, Expiration: { Days: 30 }, ...ABORT }],
+    };
     expect(ids(lintObject(doc))).not.toContain('S3L003');
     expect(ids(lintObject(doc, { versioning: true }))).toContain('S3L003');
     const withMarker = {
       Rules: [
         ...doc.Rules,
-        { ID: 'm', Status: 'Enabled', Filter: { Prefix: 'x/' }, Expiration: { ExpiredObjectDeleteMarker: true } },
+        {
+          ID: 'm',
+          Status: 'Enabled',
+          Filter: { Prefix: 'x/' },
+          Expiration: { ExpiredObjectDeleteMarker: true },
+        },
       ],
     };
     expect(ids(lintObject(withMarker))).toContain('S3L003');
@@ -32,11 +39,24 @@ describe('lifecycle rules', () => {
   });
 
   it('distinguishes zero-day transitions by storage class', () => {
-    const glacier = lintFixture('rules/S3L005/bad-glacier-zero.json').findings.find((f) => f.ruleId === 'S3L005');
+    const glacier = lintFixture('rules/S3L005/bad-glacier-zero.json').findings.find(
+      (f) => f.ruleId === 'S3L005',
+    );
     expect(glacier?.severity).toBe('warning');
-    const r = lintObject({
-      Rules: [{ ID: 'x', Status: 'Enabled', Filter: {}, Transitions: [{ Days: 0, StorageClass: 'WARM' }], ...ABORT }],
-    }, { target: 'minio' });
+    const r = lintObject(
+      {
+        Rules: [
+          {
+            ID: 'x',
+            Status: 'Enabled',
+            Filter: {},
+            Transitions: [{ Days: 0, StorageClass: 'WARM' }],
+            ...ABORT,
+          },
+        ],
+      },
+      { target: 'minio' },
+    );
     expect(r.findings.find((f) => f.ruleId === 'S3L005')?.severity).toBe('error');
   });
 
@@ -50,7 +70,9 @@ describe('lifecycle rules', () => {
   });
 
   it('explains overlapping rules', () => {
-    const [f] = lintFixture('rules/S3L004/bad-overlap.json').findings.filter((x) => x.ruleId === 'S3L004');
+    const [f] = lintFixture('rules/S3L004/bad-overlap.json').findings.filter(
+      (x) => x.ruleId === 'S3L004',
+    );
     expect(f?.message).toContain('Rule "logs" (prefix "logs/") overlaps Rule "all" (prefix "")');
     expect(f?.message).toContain('both define Expiration');
   });
@@ -61,7 +83,12 @@ describe('lifecycle rules', () => {
         {
           ID: 'x',
           Status: 'Enabled',
-          Filter: { And: { Prefix: 1, Tags: [{ Key: 'a' }, { Key: 'b', Value: 'c' }, { Key: 'b', Value: 'd' }] } },
+          Filter: {
+            And: {
+              Prefix: 1,
+              Tags: [{ Key: 'a' }, { Key: 'b', Value: 'c' }, { Key: 'b', Value: 'd' }],
+            },
+          },
           Transitions: [{ Days: 30 }, 'bad'],
           NoncurrentVersionTransitions: [{ StorageClass: 'GLACIER' }],
           NoncurrentVersionExpiration: { NewerNoncurrentVersions: 2 },

@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  childPointer,
-  JsonSyntaxError,
-  LineIndex,
-  parseJson,
-  splitPointer,
-} from '../src/json.js';
+import { childPointer, JsonSyntaxError, LineIndex, parseJson, splitPointer } from '../src/json.js';
 
 describe('parseJson', () => {
   it('parses all JSON value types', () => {

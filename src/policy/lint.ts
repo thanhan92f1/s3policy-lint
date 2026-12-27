@@ -131,11 +131,7 @@ function checkVersion(ctx: RuleContext, doc: JsonObject): void {
       `Version is missing, so the policy is evaluated with the 2008-10-17 language${varNote}. Add "Version": "2012-10-17"`,
     );
   } else if (doc.Version === '2008-10-17') {
-    ctx.report(
-      'S3P002',
-      '/Version',
-      `Version 2008-10-17 is outdated${varNote}. Use "2012-10-17"`,
-    );
+    ctx.report('S3P002', '/Version', `Version 2008-10-17 is outdated${varNote}. Use "2012-10-17"`);
   } else if (doc.Version !== '2012-10-17') {
     ctx.report(
       'S3P001',
@@ -330,9 +326,14 @@ function pick<A extends string, B extends string>(
   const hasA = st[a] !== undefined;
   const hasB = st[b] !== undefined;
   if (hasA && hasB) {
-    ctx.report('S3P001', childPointer(pointer, b), `A statement cannot contain both ${a} and ${b}`, {
-      sid,
-    });
+    ctx.report(
+      'S3P001',
+      childPointer(pointer, b),
+      `A statement cannot contain both ${a} and ${b}`,
+      {
+        sid,
+      },
+    );
     return a;
   }
   if (hasA) return a;
@@ -614,9 +615,14 @@ function checkResources(ctx: RuleContext, s: Statement, bucketPolicy: boolean): 
       continue;
     }
     if (!/^aws(-[a-z]+)*$/.test(arn.partition)) {
-      ctx.report('S3P009', r.pointer, `Resource "${v}" has an invalid partition "${arn.partition}"`, {
-        sid: s.sid,
-      });
+      ctx.report(
+        'S3P009',
+        r.pointer,
+        `Resource "${v}" has an invalid partition "${arn.partition}"`,
+        {
+          sid: s.sid,
+        },
+      );
       continue;
     }
     if (arn.service !== 's3' && !arn.service.startsWith('s3')) {

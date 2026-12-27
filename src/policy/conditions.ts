@@ -1,6 +1,7 @@
 /** IAM condition operators and the condition keys S3 understands. */
 
-export type OperatorType = 'string' | 'numeric' | 'date' | 'bool' | 'binary' | 'ip' | 'arn' | 'null';
+export type OperatorType =
+  'string' | 'numeric' | 'date' | 'bool' | 'binary' | 'ip' | 'arn' | 'null';
 
 const OPERATORS: Record<string, OperatorType> = {
   StringEquals: 'string',

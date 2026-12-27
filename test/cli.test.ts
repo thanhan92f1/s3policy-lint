@@ -56,14 +56,14 @@ describe('informational flags', () => {
 });
 
 const usageCases: [string[], string][] = [
-    [[], 'no input files'],
-    [['--bogus', 'x.json'], 'Unknown option'],
-    [['--format', 'xml', 'x.json'], '--format must be one of text, json, sarif'],
-    [['--target', 'gcs', 'x.json'], '--target must be one of'],
-    [['--rule', 'S3P007', 'x.json'], '--rule expects'],
-    [['--rule', 'S3P999=off', 'x.json'], 'unknown rule "S3P999"'],
-    [['--versioned', '--unversioned', 'x.json'], 'mutually exclusive'],
-    [['--config', 'a.json', '--no-config', 'x.json'], 'mutually exclusive'],
+  [[], 'no input files'],
+  [['--bogus', 'x.json'], 'Unknown option'],
+  [['--format', 'xml', 'x.json'], '--format must be one of text, json, sarif'],
+  [['--target', 'gcs', 'x.json'], '--target must be one of'],
+  [['--rule', 'S3P007', 'x.json'], '--rule expects'],
+  [['--rule', 'S3P999=off', 'x.json'], 'unknown rule "S3P999"'],
+  [['--versioned', '--unversioned', 'x.json'], 'mutually exclusive'],
+  [['--config', 'a.json', '--no-config', 'x.json'], 'mutually exclusive'],
 ];
 
 describe('usage errors', () => {
@@ -133,7 +133,10 @@ describe('linting files', () => {
     writeFileSync(join(dir, 'conf', 'notes.txt'), 'not json');
     const r = await run(['conf', '--format', 'json']);
     const report = JSON.parse(r.out) as { results: { file: string }[] };
-    expect(report.results.map((x) => x.file)).toEqual(['conf/lifecycle.json', 'conf/nested/cors.json']);
+    expect(report.results.map((x) => x.file)).toEqual([
+      'conf/lifecycle.json',
+      'conf/nested/cors.json',
+    ]);
     expect(r.code).toBe(3);
   });
 
@@ -156,7 +159,9 @@ describe('linting files', () => {
     fixture('clean/cors.json', 'cors.json');
     const r = await run(['cors.json', '-f', 'json', '-o', 'report.json']);
     expect(r.out).toBe('');
-    const report = JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8')) as { summary: { files: number } };
+    const report = JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8')) as {
+      summary: { files: number };
+    };
     expect(report.summary.files).toBe(1);
   });
 });
@@ -167,7 +172,9 @@ describe('config file', () => {
     writeFileSync(
       join(dir, '.s3policy-lint.json'),
       JSON.stringify({
-        ignore: [{ rule: 'public-access', files: ['policies/site.json'], reason: 'static website' }],
+        ignore: [
+          { rule: 'public-access', files: ['policies/site.json'], reason: 'static website' },
+        ],
       }),
     );
     const r = await run(['policies/site.json']);
@@ -181,7 +188,11 @@ describe('config file', () => {
     mkdirSync(join(dir, 'ci'));
     writeFileSync(
       join(dir, 'ci', 'lint.json'),
-      JSON.stringify({ failOn: 'error', target: 'aws', ignore: [{ rule: 'S3P003', files: ['../policies/*.json'] }] }),
+      JSON.stringify({
+        failOn: 'error',
+        target: 'aws',
+        ignore: [{ rule: 'S3P003', files: ['../policies/*.json'] }],
+      }),
     );
     const r = await run(['policies/site.json', '-c', 'ci/lint.json', '-f', 'json']);
     const report = JSON.parse(r.out) as { summary: { suppressed: number } };

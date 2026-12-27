@@ -28,7 +28,9 @@ const licences = [];
 for (const name of [...packages].sort()) {
   const dir = join('node_modules', name);
   const meta = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-  const file = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'license'].find((f) => existsSync(join(dir, f)));
+  const file = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'license'].find((f) =>
+    existsSync(join(dir, f)),
+  );
   const text = file ? readFileSync(join(dir, file), 'utf8').trim() : `License: ${meta.license}`;
   licences.push(`${name}@${meta.version}\n\n${text}`);
 }
@@ -46,4 +48,6 @@ code = header + code + footer;
 const out = 'out/s3policy-lint.mjs';
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, code, { mode: 0o755 });
-console.log(`wrote ${out} (${(code.length / 1024).toFixed(1)} KiB, bundles: ${[...packages].join(', ')})`);
+console.log(
+  `wrote ${out} (${(code.length / 1024).toFixed(1)} KiB, bundles: ${[...packages].join(', ')})`,
+);

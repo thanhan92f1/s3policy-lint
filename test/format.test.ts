@@ -13,7 +13,13 @@ function sampleResults(): FileResult[] {
   policy.file = 'policies/policy.json';
   applyIgnores(
     policy,
-    [{ rule: 'missing-tls-deny', files: ['policies/*.json'], reason: 'TLS is enforced by the proxy' }],
+    [
+      {
+        rule: 'missing-tls-deny',
+        files: ['policies/*.json'],
+        reason: 'TLS is enforced by the proxy',
+      },
+    ],
     'policies/policy.json',
   );
   const lifecycle = lintFixture('sarif/lifecycle.xml');
@@ -29,7 +35,9 @@ describe('SARIF output', () => {
     const driver = log.runs[0]?.tool.driver ?? {};
     const rules = driver.rules as { id: string }[];
     delete driver.rules;
-    const expected: unknown = JSON.parse(readFileSync(`${FIXTURES}sarif/expected.sarif.json`, 'utf8'));
+    const expected: unknown = JSON.parse(
+      readFileSync(`${FIXTURES}sarif/expected.sarif.json`, 'utf8'),
+    );
     expect(log).toEqual(expected);
     expect(rules.map((r) => r.id)).toEqual(RULES.map((r) => r.id));
   });
@@ -59,7 +67,10 @@ describe('SARIF output', () => {
       r.file = file;
       return r;
     };
-    const log = buildSarif([withFinding(results[0]?.file ?? ''), withFinding(results[1]?.file ?? '')]) as {
+    const log = buildSarif([
+      withFinding(results[0]?.file ?? ''),
+      withFinding(results[1]?.file ?? ''),
+    ]) as {
       runs: { results: { locations: { physicalLocation: { artifactLocation: unknown } }[] }[] }[];
     };
     const locs = log.runs[0]?.results.map((r) => r.locations[0]?.physicalLocation.artifactLocation);
@@ -71,7 +82,9 @@ describe('SARIF output', () => {
 describe('text output', () => {
   it('lists visible findings and a summary', () => {
     const text = formatText(sampleResults());
-    expect(text).toContain('policies/policy.json\n  7:7     warning Statement "PublicRead" grants public');
+    expect(text).toContain(
+      'policies/policy.json\n  7:7     warning Statement "PublicRead" grants public',
+    );
     expect(text).toContain('[S3P003 public-access]');
     expect(text).not.toContain('S3P007');
     expect(text).toContain('  6:17    error   Expiration Days is 0');
@@ -81,7 +94,9 @@ describe('text output', () => {
   });
 
   it('says when everything is clean', () => {
-    expect(formatText([{ file: 'a.json', kind: 'policy', findings: [] }])).toBe('No problems found in 1 file\n');
+    expect(formatText([{ file: 'a.json', kind: 'policy', findings: [] }])).toBe(
+      'No problems found in 1 file\n',
+    );
   });
 });
 
