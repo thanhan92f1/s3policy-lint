@@ -1,0 +1,17 @@
+{
+  "Rules": [
+    {
+      "ID": "x",
+      "Status": "Enabled",
+      "Filter": {
+        "Tag": {
+          "Key": "a",
+          "Value": "b"
+        }
+      },
+      "AbortIncompleteMultipartUpload": {
+        "DaysAfterInitiation": 7
+      }
+    }
+  ]
+}

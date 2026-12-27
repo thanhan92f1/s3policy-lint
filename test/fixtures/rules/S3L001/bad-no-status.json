@@ -1,0 +1,11 @@
+{
+  "Rules": [
+    {
+      "ID": "x",
+      "Filter": {},
+      "AbortIncompleteMultipartUpload": {
+        "DaysAfterInitiation": 7
+      }
+    }
+  ]
+}

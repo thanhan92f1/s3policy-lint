@@ -1,0 +1,13 @@
+{
+  "CORSRules": [
+    {
+      "AllowedOrigins": [
+        "https://app.example.com"
+      ],
+      "AllowedMethods": [
+        "GET"
+      ],
+      "MaxAgeSeconds": -1
+    }
+  ]
+}

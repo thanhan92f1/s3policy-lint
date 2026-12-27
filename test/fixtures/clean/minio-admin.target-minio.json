@@ -1,0 +1,25 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AdminRead",
+      "Effect": "Allow",
+      "Action": [
+        "admin:ServerInfo",
+        "admin:ListUsers"
+      ]
+    },
+    {
+      "Sid": "Uploads",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:ListenBucketNotification"
+      ],
+      "Resource": [
+        "arn:aws:s3:::example-bucket",
+        "arn:aws:s3:::example-bucket/*"
+      ]
+    }
+  ]
+}

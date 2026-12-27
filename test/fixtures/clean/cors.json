@@ -1,0 +1,33 @@
+{
+  "CORSRules": [
+    {
+      "ID": "web-uploads",
+      "AllowedOrigins": [
+        "https://app.example.com"
+      ],
+      "AllowedMethods": [
+        "GET",
+        "PUT",
+        "POST"
+      ],
+      "AllowedHeaders": [
+        "Content-Type",
+        "x-amz-*"
+      ],
+      "ExposeHeaders": [
+        "ETag"
+      ],
+      "MaxAgeSeconds": 3000
+    },
+    {
+      "ID": "public-read",
+      "AllowedOrigins": [
+        "*"
+      ],
+      "AllowedMethods": [
+        "GET",
+        "HEAD"
+      ]
+    }
+  ]
+}

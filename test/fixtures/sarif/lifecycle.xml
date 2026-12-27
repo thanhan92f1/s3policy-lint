@@ -1,0 +1,8 @@
+<LifecycleConfiguration>
+  <Rule>
+    <ID>expire-tmp</ID>
+    <Filter><Prefix>tmp/</Prefix></Filter>
+    <Status>Enabled</Status>
+    <Expiration><Days>0</Days></Expiration>
+  </Rule>
+</LifecycleConfiguration>

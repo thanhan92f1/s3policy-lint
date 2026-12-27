@@ -1,0 +1,25 @@
+{
+  "Rules": [
+    {
+      "ID": "all",
+      "Status": "Enabled",
+      "Filter": {},
+      "Expiration": {
+        "Days": 365
+      },
+      "AbortIncompleteMultipartUpload": {
+        "DaysAfterInitiation": 7
+      }
+    },
+    {
+      "ID": "logs",
+      "Status": "Disabled",
+      "Filter": {
+        "Prefix": "logs/"
+      },
+      "Expiration": {
+        "Days": 30
+      }
+    }
+  ]
+}

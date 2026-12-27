@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "s3policy-lint",
+          "version": "0.1.0",
+          "semanticVersion": "0.1.0",
+          "informationUri": "https://github.com/thanhan92f1/s3policy-lint"
+        }
+      },
+      "columnKind": "utf16CodeUnits",
+      "results": [
+        {
+          "ruleId": "S3P007",
+          "ruleIndex": 9,
+          "level": "warning",
+          "message": {
+            "text": "No statement denies requests where aws:SecureTransport is false, so plain HTTP access is allowed. Add a Deny for Principal \"*\" and \"s3:*\" with Condition {\"Bool\": {\"aws:SecureTransport\": \"false\"}}"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "policies/policy.json", "uriBaseId": "%SRCROOT%" },
+                "region": { "startLine": 3, "startColumn": 3 }
+              },
+              "logicalLocations": [{ "fullyQualifiedName": "/Statement", "kind": "element" }]
+            }
+          ],
+          "suppressions": [{ "kind": "external", "justification": "TLS is enforced by the proxy" }]
+        },
+        {
+          "ruleId": "S3P003",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Statement \"PublicRead\" grants public (anonymous) read access: s3:GetObject. Restrict the Principal or add a condition such as aws:SourceIp, aws:SourceVpce or aws:PrincipalOrgID"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "policies/policy.json", "uriBaseId": "%SRCROOT%" },
+                "region": { "startLine": 7, "startColumn": 7 }
+              },
+              "logicalLocations": [
+                { "fullyQualifiedName": "/Statement/0/Principal", "kind": "element" }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "S3L002",
+          "ruleIndex": 18,
+          "level": "warning",
+          "message": {
+            "text": "No enabled rule has AbortIncompleteMultipartUpload; parts of abandoned multipart uploads stay in the bucket and are billed until deleted. Add e.g. {\"ID\": \"abort-mpu\", \"Status\": \"Enabled\", \"Filter\": {}, \"AbortIncompleteMultipartUpload\": {\"DaysAfterInitiation\": 7}}"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "lifecycle%20rules/lifecycle.xml", "uriBaseId": "%SRCROOT%" },
+                "region": { "startLine": 2, "startColumn": 3 }
+              },
+              "logicalLocations": [
+                { "fullyQualifiedName": "/LifecycleConfiguration/Rule[1]", "kind": "element" }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "S3L005",
+          "ruleIndex": 21,
+          "level": "error",
+          "message": { "text": "Expiration Days is 0; it must be at least 1" },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "lifecycle%20rules/lifecycle.xml", "uriBaseId": "%SRCROOT%" },
+                "region": { "startLine": 6, "startColumn": 17 }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/LifecycleConfiguration/Rule[1]/Expiration/Days",
+                  "kind": "element"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

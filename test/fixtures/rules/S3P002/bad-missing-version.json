@@ -1,0 +1,10 @@
+{
+  "Statement": [
+    {
+      "Sid": "Own",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/home/${aws:username}/*"
+    }
+  ]
+}
